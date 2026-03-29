@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💕 Магазин для Ангелка</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Comfortaa:wght@300;400;500;600;700&family=Raleway:wght@200;300;400;500&family=Pacifico&display=swap');
+
+        :root {
+            --pink: #ff6b9d;
+            --pink-light: #ffe0ec;
+            --pink-deep: #c44569;
+            --rose: #e84393;
+            --purple: #6c5ce7;
+            --purple-light: #a29bfe;
+            --gold: #ffd32a;
+            --green: #00b894;
+            --green-light: #55efc4;
+            --dark: #0a0a0a;
+            --dark-card: #141420;
+            --dark-surface: #1a1a2e;
+            --text: #ffffff;
+            --text-muted: rgba(255,255,255,0.6);
+            --border: rgba(255,255,255,0.06);
+            --shadow-pink: 0 5px 30px rgba(255,107,157,0.3);
+            --radius: 20px;
+            --radius-sm: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Comfortaa', cursive;
+            background: var(--dark);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--dark); }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(var(--pink), var(--purple)); border-radius: 10px; }
+
+        #preloader {
+            position: fixed; inset: 0;
+            background: radial-gradient(ellipse at center, #1a0a1e, #0a0a0a);
+            z-index: 999999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        #preloader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .preloader-icon { font-size: 70px; animation: plBounce 1s ease-in-out infinite; }
+        @keyframes plBounce { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-20px) scale(1.15); } }
+        .preloader-text { margin-top: 30px; font-family: 'Caveat', cursive; font-size: 1.8rem; color: var(--pink); animation: plFade 1.5s ease-in-out infinite; }
+        @keyframes plFade { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+        .preloader-bar { margin-top: 25px; width: 200px; height: 3px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+        .preloader-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--pink), var(--purple), var(--pink)); background-size: 200% 100%; border-radius: 3px; animation: plFill 2.5s ease-out forwards, plShimmer 1.5s ease-in-out infinite; }
+        @keyframes plFill { to { width: 100%; } }
+        @keyframes plShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+        #particles-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        .aurora { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; opacity: 0.1; }
+        .aurora-beam { position: absolute; width: 40%; height: 100%; filter: blur(80px); }
+        .aurora-beam:nth-child(1) { background: linear-gradient(180deg, transparent, rgba(255,107,157,0.3), transparent); left: 5%; animation: auroraM 18s ease-in-out infinite; }
+        .aurora-beam:nth-child(2) { background: linear-gradient(180deg, transparent, rgba(108,92,231,0.3), transparent); left: 35%; animation: auroraM 22s ease-in-out infinite reverse; }
+        .aurora-beam:nth-child(3) { background: linear-gradient(180deg, transparent, rgba(232,67,147,0.2), transparent); left: 60%; animation: auroraM 15s ease-in-out infinite 3s; }
+        @keyframes auroraM { 0%,100% { transform: translateX(0) skewX(0deg); opacity: 0.3; } 33% { transform: translateX(40px) skewX(3deg); opacity: 0.7; } 66% { transform: translateX(-30px) skewX(-2deg); opacity: 0.4; } }
+        .stars-container { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+        .star { position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%; animation: twinkle var(--dur) ease-in-out infinite var(--del); }
+        @keyframes twinkle { 0%,100% { opacity: 0.15; transform: scale(1); } 50% { opacity: 0.9; transform: scale(1.6); } }
+
+        .mouse-heart { position: fixed; pointer-events: none; z-index: 999998; animation: mFloat 1.3s ease-out forwards; }
+        @keyframes mFloat { 0% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); } 100% { opacity: 0; transform: translateY(-70px) scale(0.2) rotate(40deg); } }
+
+        #intro-screen {
+            position: fixed; inset: 0; z-index: 10000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: radial-gradient(ellipse at 30% 50%, #1a0a2e, #0a0a0a 70%);
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+        #intro-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .intro-gift { font-size: 100px; animation: gBounce 2s ease-in-out infinite; cursor: pointer; filter: drop-shadow(0 0 30px rgba(255,107,157,0.4)); margin-bottom: 30px; }
+        @keyframes gBounce { 0%,100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-15px) rotate(-5deg); } 75% { transform: translateY(-8px) rotate(5deg); } }
+        .intro-sparkle-container { position: absolute; width: 300px; height: 300px; pointer-events: none; }
+        .intro-sparkle { position: absolute; width: 5px; height: 5px; background: var(--gold); border-radius: 50%; animation: spkl 2s ease-in-out infinite; }
+        @keyframes spkl { 0%,100% { opacity: 0; transform: scale(0); } 50% { opacity: 1; transform: scale(1.8); } }
+        .intro-title { font-family: 'Caveat', cursive; font-size: 3.2rem; font-weight: 700; background: linear-gradient(135deg, var(--pink-light), var(--pink), var(--purple-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 12px; opacity: 0; transform: translateY(30px); animation: fadeUp 1s ease 0.5s forwards; text-align: center; }
+        .intro-subtitle { font-family: 'Raleway', sans-serif; font-size: 1rem; color: rgba(255,255,255,0.5); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 45px; opacity: 0; transform: translateY(20px); animation: fadeUp 1s ease 0.8s forwards; }
+        @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+        .intro-btn { padding: 18px 60px; background: linear-gradient(135deg, var(--pink), var(--rose)); border: none; border-radius: 50px; color: #fff; font-family: 'Comfortaa', cursive; font-size: 1.1rem; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-pink); transition: all 0.4s cubic-bezier(.175,.885,.32,1.275); opacity: 0; transform: translateY(20px); animation: fadeUp 1s ease 1.1s forwards; position: relative; overflow: hidden; letter-spacing: 1px; }
+        .intro-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent); animation: btnShine 3s ease-in-out infinite; }
+        @keyframes btnShine { 0% { left: -100%; } 50%,100% { left: 100%; } }
+        .intro-btn:hover { transform: translateY(-4px) scale(1.06) !important; box-shadow: 0 12px 45px rgba(232,67,147,0.5); }
+        .intro-btn:active { transform: scale(0.97) !important; }
+        .intro-note { margin-top: 25px; font-family: 'Caveat', cursive; font-size: 1.1rem; color: rgba(255,255,255,0.35); opacity: 0; animation: fadeUp 1s ease 1.5s forwards; }
+
+        .transition-overlay { position: fixed; inset: 0; z-index: 9999; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+        .transition-circle { width: 0; height: 0; border-radius: 50%; background: radial-gradient(circle, var(--pink), var(--purple)); }
+        .transition-circle.expanding { animation: circleExp 1.2s cubic-bezier(.4,0,.2,1) forwards; }
+        .transition-circle.contracting { animation: circleCon 1s cubic-bezier(.4,0,.2,1) forwards; }
+        @keyframes circleExp { to { width: 300vmax; height: 300vmax; opacity: 1; } }
+        @keyframes circleCon { from { width: 300vmax; height: 300vmax; opacity: 1; } to { width: 300vmax; height: 300vmax; opacity: 0; } }
+
+        #app { display: none; position: relative; z-index: 1; min-height: 100vh; }
+        #app.visible { display: block; }
+
+        .navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 5000; background: rgba(10,10,10,0.85); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); padding: 0 30px; height: 70px; display: flex; align-items: center; justify-content: space-between; transition: box-shadow 0.3s ease; }
+        .navbar.scrolled { box-shadow: 0 5px 30px rgba(0,0,0,0.5); }
+        .nav-logo { display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; -webkit-user-select: none; }
+        .nav-logo-icon { font-size: 28px; }
+        .nav-logo-text { font-family: 'Pacifico', cursive; font-size: 1.3rem; background: linear-gradient(135deg, var(--pink), var(--purple-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .nav-logo-sub { font-family: 'Raleway', sans-serif; font-size: 0.65rem; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; margin-left: 8px; }
+        .nav-right { display: flex; align-items: center; gap: 20px; }
+        .nav-search { position: relative; display: flex; align-items: center; }
+        .nav-search input { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 25px; padding: 10px 20px 10px 42px; color: #fff; font-family: 'Comfortaa', cursive; font-size: 0.85rem; width: 250px; outline: none; transition: all 0.3s ease; }
+        .nav-search input:focus { border-color: rgba(255,107,157,0.3); background: rgba(255,255,255,0.08); box-shadow: 0 0 20px rgba(255,107,157,0.1); }
+        .nav-search input::placeholder { color: rgba(255,255,255,0.3); }
+        .nav-search-icon { position: absolute; left: 14px; font-size: 16px; opacity: 0.4; }
+        .nav-cart { position: relative; cursor: pointer; font-size: 26px; transition: transform 0.3s ease; padding: 8px; }
+        .nav-cart:hover { transform: scale(1.15); }
+        .nav-cart-badge { position: absolute; top: 0; right: 0; width: 20px; height: 20px; background: var(--rose); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 700; box-shadow: 0 2px 10px rgba(232,67,147,0.5); transition: all 0.3s cubic-bezier(.175,.885,.32,1.275); opacity: 0; transform: scale(0); }
+        .nav-cart-badge.show { opacity: 1; transform: scale(1); }
+        .nav-cart-badge.bump { animation: badgeBump 0.4s ease; }
+        @keyframes badgeBump { 50% { transform: scale(1.4); } }
+
+        .hero { padding: 120px 30px 60px; text-align: center; position: relative; overflow: hidden; }
+        .hero-bg-gradient { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(255,107,157,0.08) 0%, transparent 60%); pointer-events: none; }
+        .hero-badge { display: inline-block; padding: 8px 20px; background: rgba(255,107,157,0.1); border: 1px solid rgba(255,107,157,0.15); border-radius: 50px; font-size: 0.8rem; color: var(--pink); margin-bottom: 20px; opacity: 0; transform: translateY(20px); animation: fadeUp 0.8s ease 0.3s forwards; }
+        .hero-title { font-family: 'Caveat', cursive; font-size: 3.5rem; font-weight: 700; margin-bottom: 15px; opacity: 0; transform: translateY(30px); animation: fadeUp 0.8s ease 0.5s forwards; }
+        .hero-title .pink { color: var(--pink); }
+        .hero-title .purple { color: var(--purple-light); }
+        .hero-sub { font-family: 'Raleway', sans-serif; font-size: 1.05rem; color: var(--text-muted); font-weight: 300; max-width: 550px; margin: 0 auto 30px; line-height: 1.7; opacity: 0; transform: translateY(20px); animation: fadeUp 0.8s ease 0.7s forwards; }
+        .hero-features { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; opacity: 0; animation: fadeUp 0.8s ease 0.9s forwards; }
+        .hero-feature { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-muted); }
+        .hero-feature-icon { font-size: 1.2rem; }
+
+        .categories-bar { padding: 20px 30px; display: flex; gap: 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; position: sticky; top: 70px; z-index: 4000; background: rgba(10,10,10,0.9); backdrop-filter: blur(15px); border-bottom: 1px solid var(--border); }
+        .categories-bar::-webkit-scrollbar { display: none; }
+        .cat-btn { flex-shrink: 0; padding: 10px 22px; border-radius: 50px; border: 1px solid var(--border); background: rgba(255,255,255,0.03); color: var(--text-muted); font-family: 'Comfortaa', cursive; font-size: 0.82rem; cursor: pointer; transition: all 0.3s ease; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+        .cat-btn:hover { background: rgba(255,107,157,0.08); border-color: rgba(255,107,157,0.2); color: #fff; }
+        .cat-btn.active { background: linear-gradient(135deg, var(--pink), var(--rose)); border-color: transparent; color: #fff; box-shadow: 0 4px 20px rgba(232,67,147,0.3); }
+        .cat-icon { font-size: 1rem; }
+
+        .section-title { font-family: 'Caveat', cursive; font-size: 2rem; padding: 40px 30px 20px; opacity: 0; transform: translateY(20px); }
+        .section-title.visible { animation: fadeUp 0.6s ease forwards; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; padding: 0 30px 40px; }
+        .product-card { background: var(--dark-card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; cursor: pointer; transition: all 0.4s cubic-bezier(.175,.885,.32,1.275); position: relative; opacity: 0; transform: translateY(30px) scale(0.95); }
+        .product-card.visible { opacity: 1; transform: translateY(0) scale(1); }
+        .product-card:hover { transform: translateY(-8px) scale(1.02) !important; border-color: rgba(255,107,157,0.15); box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 30px rgba(255,107,157,0.05); }
+        .product-image { width: 100%; aspect-ratio: 1; background: var(--dark-surface); display: flex; align-items: center; justify-content: center; font-size: 80px; position: relative; overflow: hidden; }
+        .product-image-bg { position: absolute; inset: 0; transition: transform 0.5s ease; }
+        .product-card:hover .product-image-bg { transform: scale(1.08); }
+        .product-tag { position: absolute; top: 12px; left: 12px; padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; backdrop-filter: blur(10px); z-index: 2; }
+        .product-tag.new { background: rgba(0,184,148,0.2); color: var(--green-light); border: 1px solid rgba(0,184,148,0.3); }
+        .product-tag.hit { background: rgba(255,107,157,0.2); color: var(--pink); border: 1px solid rgba(255,107,157,0.3); }
+        .product-tag.sale { background: rgba(253,203,110,0.2); color: var(--gold); border: 1px solid rgba(253,203,110,0.3); }
+        .product-fav { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%; background: rgba(0,0,0,0.4); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; z-index: 2; transition: all 0.3s ease; border: 1px solid rgba(255,255,255,0.1); }
+        .product-fav:hover { background: rgba(255,107,157,0.3); transform: scale(1.15); }
+        .product-fav.liked { background: rgba(255,107,157,0.4); }
+        .product-info { padding: 18px; }
+        .product-name { font-size: 0.95rem; font-weight: 500; margin-bottom: 4px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .product-weight { font-size: 0.75rem; color: rgba(255,255,255,0.35); margin-bottom: 12px; }
+        .product-bottom { display: flex; align-items: center; justify-content: space-between; }
+        .product-price { font-size: 1.15rem; font-weight: 700; }
+        .product-price .currency { font-size: 0.8rem; font-weight: 400; color: var(--pink); }
+        .product-price .old-price { font-size: 0.8rem; color: rgba(255,255,255,0.3); text-decoration: line-through; margin-left: 8px; font-weight: 400; }
+        .add-to-cart-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: linear-gradient(135deg, var(--pink), var(--rose)); color: #fff; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s cubic-bezier(.175,.885,.32,1.275); box-shadow: 0 3px 15px rgba(232,67,147,0.3); }
+        .add-to-cart-btn:hover { transform: scale(1.15) rotate(90deg); box-shadow: 0 5px 25px rgba(232,67,147,0.5); }
+        .add-to-cart-btn:active { transform: scale(0.9); }
+        .qty-controls { display: none; align-items: center; gap: 8px; }
+        .qty-controls.show { display: flex; }
+        .qty-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: #fff; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; }
+        .qty-btn:hover { background: rgba(255,107,157,0.15); border-color: rgba(255,107,157,0.3); }
+        .qty-value { font-size: 0.95rem; font-weight: 600; min-width: 24px; text-align: center; }
+
+        .flying-item { position: fixed; z-index: 99999; font-size: 40px; pointer-events: none; transition: all 0.8s cubic-bezier(.22,.68,0,1.5); }
+
+        .cart-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 50000; opacity: 0; visibility: hidden; transition: all 0.4s ease; backdrop-filter: blur(5px); }
+        .cart-overlay.open { opacity: 1; visibility: visible; }
+        .cart-sidebar { position: fixed; top: 0; right: -450px; width: 420px; max-width: 90vw; height: 100vh; background: var(--dark-card); border-left: 1px solid var(--border); z-index: 50001; display: flex; flex-direction: column; transition: right 0.5s cubic-bezier(.175,.885,.32,1.275); box-shadow: -10px 0 60px rgba(0,0,0,0.5); }
+        .cart-sidebar.open { right: 0; }
+        .cart-header { padding: 25px 25px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .cart-title { font-family: 'Caveat', cursive; font-size: 1.6rem; }
+        .cart-title .pink { color: var(--pink); }
+        .cart-close { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: #fff; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; }
+        .cart-close:hover { background: rgba(255,107,157,0.1); border-color: rgba(255,107,157,0.3); }
+        .cart-items { flex: 1; overflow-y: auto; padding: 15px 25px; }
+        .cart-items::-webkit-scrollbar { width: 4px; }
+        .cart-items::-webkit-scrollbar-thumb { background: rgba(255,107,157,0.3); border-radius: 4px; }
+        .cart-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; }
+        .cart-empty-icon { font-size: 60px; margin-bottom: 20px; opacity: 0.5; }
+        .cart-empty-text { font-family: 'Caveat', cursive; font-size: 1.3rem; color: var(--text-muted); }
+        .cart-empty-sub { font-size: 0.85rem; color: rgba(255,255,255,0.3); margin-top: 8px; }
+        .cart-item { display: flex; gap: 15px; padding: 15px 0; border-bottom: 1px solid rgba(255,255,255,0.04); animation: cartIn 0.4s ease; }
+        @keyframes cartIn { from { opacity: 0; transform: translateX(30px); } }
+        .cart-item-emoji { width: 55px; height: 55px; background: var(--dark-surface); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 30px; flex-shrink: 0; }
+        .cart-item-info { flex: 1; }
+        .cart-item-name { font-size: 0.85rem; font-weight: 500; margin-bottom: 4px; line-height: 1.3; }
+        .cart-item-meta { font-size: 0.75rem; color: rgba(255,255,255,0.35); margin-bottom: 8px; }
+        .cart-item-bottom { display: flex; align-items: center; justify-content: space-between; }
+        .cart-item-price { font-size: 0.95rem; font-weight: 600; }
+        .cart-item-price .curr { color: var(--pink); font-size: 0.7rem; }
+        .cart-item-qty { display: flex; align-items: center; gap: 6px; }
+        .cart-qty-btn { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.1); background: transparent; color: #fff; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; }
+        .cart-qty-btn:hover { background: rgba(255,107,157,0.15); }
+        .cart-qty-val { font-size: 0.85rem; font-weight: 600; min-width: 18px; text-align: center; }
+        .cart-item-remove { cursor: pointer; font-size: 14px; opacity: 0.3; transition: all 0.3s ease; padding: 5px; }
+        .cart-item-remove:hover { opacity: 1; color: var(--rose); transform: scale(1.2); }
+        .cart-footer { padding: 20px 25px 25px; border-top: 1px solid var(--border); background: rgba(0,0,0,0.3); }
+        .cart-total-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+        .cart-total-label { font-size: 0.9rem; color: var(--text-muted); }
+        .cart-total-value { font-size: 0.95rem; font-weight: 500; }
+        .cart-total-main { font-size: 1.2rem; font-weight: 700; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+        .cart-total-main .total-val { color: var(--pink); font-size: 1.4rem; }
+        .cart-payment-note { margin: 15px 0; padding: 12px 16px; background: rgba(255,107,157,0.06); border: 1px solid rgba(255,107,157,0.1); border-radius: var(--radius-sm); display: flex; align-items: center; gap: 10px; }
+        .cart-payment-note-icon { font-size: 1.3rem; }
+        .cart-payment-note-text { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; }
+        .cart-payment-note-text strong { color: var(--pink); }
+        .cart-checkout-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, var(--pink), var(--rose)); border: none; border-radius: 14px; color: #fff; font-family: 'Comfortaa', cursive; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: var(--shadow-pink); letter-spacing: 0.5px; position: relative; overflow: hidden; }
+        .cart-checkout-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); transform: translateX(-100%); animation: chkShine 3s ease-in-out infinite; }
+        @keyframes chkShine { 0% { transform: translateX(-100%); } 50%,100% { transform: translateX(100%); } }
+        .cart-checkout-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 35px rgba(232,67,147,0.5); }
+        .cart-checkout-btn:active { transform: scale(0.98); }
+        .cart-checkout-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+        #checkout-screen {
+            position: fixed; inset: 0;
+            z-index: 60000;
+            background: rgba(10,10,10,0.97);
+            backdrop-filter: blur(30px);
+            display: none;
+            flex-direction: column;
+            padding: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        #checkout-screen.active { display: flex; }
+        .checkout-scroll-wrapper { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 60px 20px; }
+        .checkout-container { max-width: 520px; width: 100%; text-align: center; }
+        .checkout-step { display: none; animation: fadeUp 0.6s ease; }
+        .checkout-step.active { display: block; }
+
+        .confirm-icon { font-size: 80px; margin-bottom: 20px; animation: confirmPulse 2s ease-in-out infinite; }
+        @keyframes confirmPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .confirm-title { font-family: 'Caveat', cursive; font-size: 2.5rem; margin-bottom: 12px; }
+        .confirm-sub { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 30px; line-height: 1.7; }
+        .confirm-summary { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 16px; padding: 25px; margin-bottom: 30px; text-align: left; max-height: 250px; overflow-y: auto; }
+        .confirm-summary::-webkit-scrollbar { width: 4px; }
+        .confirm-summary::-webkit-scrollbar-thumb { background: rgba(255,107,157,0.3); border-radius: 4px; }
+        .confirm-summary-item { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.03); font-size: 0.9rem; }
+        .confirm-summary-item:last-child { border: none; }
+        .confirm-summary-item .csi-emoji { font-size: 1.3rem; }
+        .confirm-summary-item .csi-name { flex: 1; color: var(--text-muted); }
+        .confirm-summary-item .csi-qty { color: rgba(255,255,255,0.4); font-size: 0.8rem; }
+        .confirm-summary-total { display: flex; justify-content: space-between; padding: 15px 0 0; margin-top: 10px; border-top: 1px dashed rgba(255,255,255,0.1); font-weight: 600; font-size: 1.1rem; }
+        .confirm-summary-total .cst-val { color: var(--pink); }
+        .confirm-payment-info { padding: 18px; background: rgba(255,107,157,0.05); border: 1px solid rgba(255,107,157,0.1); border-radius: 14px; margin-bottom: 30px; }
+        .confirm-payment-info-title { font-family: 'Caveat', cursive; font-size: 1.3rem; color: var(--pink); margin-bottom: 8px; }
+        .confirm-payment-info-text { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+        .confirm-payment-info-text strong { color: #fff; }
+        .confirm-btn { padding: 18px 60px; background: linear-gradient(135deg, var(--pink), var(--rose)); border: none; border-radius: 50px; color: #fff; font-family: 'Comfortaa', cursive; font-size: 1.1rem; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-pink); transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .confirm-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); transform: translateX(-100%); animation: chkShine 3s ease-in-out infinite; }
+        .confirm-btn:hover { transform: scale(1.05); box-shadow: 0 10px 40px rgba(232,67,147,0.5); }
+
+        .success-icon { font-size: 100px; margin-bottom: 25px; animation: sBounce 0.8s cubic-bezier(.175,.885,.32,1.275); }
+        @keyframes sBounce { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.2); } 100% { transform: scale(1); opacity: 1; } }
+        .success-title { font-family: 'Pacifico', cursive; font-size: 2.5rem; background: linear-gradient(135deg, var(--pink-light), var(--pink), var(--purple-light)); background-size: 300% 300%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: gradS 3s ease infinite; margin-bottom: 15px; }
+        @keyframes gradS { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        .success-text { font-family: 'Caveat', cursive; font-size: 1.4rem; color: rgba(255,255,255,0.7); margin-bottom: 10px; line-height: 1.6; }
+        .success-meeting-card { margin: 30px auto; max-width: 380px; background: rgba(255,107,157,0.06); border: 2px solid rgba(255,107,157,0.15); border-radius: 20px; padding: 30px; position: relative; overflow: hidden; }
+        .success-meeting-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0%, rgba(255,107,157,0.08), transparent 70%); pointer-events: none; }
+        .smc-icon { font-size: 50px; margin-bottom: 12px; }
+        .smc-title { font-family: 'Caveat', cursive; font-size: 1.5rem; color: var(--pink); margin-bottom: 10px; }
+        .smc-text { font-size: 0.9rem; color: var(--text-muted); line-height: 1.7; }
+        .smc-text strong { color: #fff; }
+        .smc-price-row { display: flex; justify-content: center; gap: 20px; margin-top: 15px; padding-top: 15px; border-top: 1px dashed rgba(255,255,255,0.1); }
+        .smc-price-item { text-align: center; }
+        .smc-price-val { font-size: 1.8rem; font-weight: 700; }
+        .smc-price-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 3px; }
+        .success-receipt { margin: 25px auto; max-width: 380px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 16px; padding: 25px; text-align: left; }
+        .receipt-header { text-align: center; font-family: 'Caveat', cursive; font-size: 1.3rem; color: var(--pink); margin-bottom: 15px; padding-bottom: 12px; border-bottom: 1px dashed rgba(255,255,255,0.1); }
+        .receipt-item { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: 0.8rem; color: var(--text-muted); gap: 8px; }
+        .receipt-item-name { flex: 1; }
+        .receipt-total { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,0.1); display: flex; justify-content: space-between; font-weight: 600; }
+        .receipt-footer { text-align: center; margin-top: 15px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,0.1); font-family: 'Caveat', cursive; font-size: 1.1rem; color: var(--text-muted); }
+        .success-from { margin-top: 30px; font-family: 'Pacifico', cursive; font-size: 1.2rem; color: var(--pink); }
+        .success-from-sub { font-family: 'Caveat', cursive; font-size: 1.6rem; color: rgba(255,255,255,0.8); margin-top: 5px; }
+        .success-heart { font-size: 50px; margin-top: 20px; padding-bottom: 20px; animation: hPulse 1s ease-in-out infinite; }
+        @keyframes hPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+
+        /* ============ SECRET ORDERS MODAL ============ */
+        .secret-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(20px);
+            z-index: 500000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .secret-overlay.open { display: flex; }
+
+        .secret-modal {
+            background: var(--dark-card);
+            border: 1px solid rgba(255,107,157,0.15);
+            border-radius: 24px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: secretAppear 0.5s cubic-bezier(.175,.885,.32,1.275);
+        }
+        @keyframes secretAppear {
+            from { opacity: 0; transform: scale(0.8) translateY(30px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .secret-header {
+            padding: 25px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .secret-header-title {
+            font-family: 'Caveat', cursive;
+            font-size: 1.5rem;
+        }
+        .secret-header-title .sh-pink { color: var(--pink); }
+        .secret-close {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: #fff;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .secret-close:hover { background: rgba(255,107,157,0.1); }
+
+        .secret-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+        }
+        .secret-body::-webkit-scrollbar { width: 4px; }
+        .secret-body::-webkit-scrollbar-thumb { background: rgba(255,107,157,0.3); border-radius: 4px; }
+
+        .secret-empty {
+            text-align: center;
+            padding: 40px 0;
+        }
+        .secret-empty-icon { font-size: 50px; margin-bottom: 15px; opacity: 0.5; }
+        .secret-empty-text { font-family: 'Caveat', cursive; font-size: 1.2rem; color: var(--text-muted); }
+
+        .secret-order {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .secret-order-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed rgba(255,255,255,0.08);
+        }
+        .secret-order-num {
+            font-family: 'Caveat', cursive;
+            font-size: 1.2rem;
+            color: var(--pink);
+        }
+        .secret-order-date {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.35);
+        }
+
+        .secret-order-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+            font-size: 0.88rem;
+        }
+        .secret-order-item-emoji { font-size: 1.1rem; min-width: 25px; text-align: center; }
+        .secret-order-item-name { flex: 1; color: var(--text-muted); }
+        .secret-order-item-qty { color: rgba(255,255,255,0.4); font-size: 0.8rem; }
+        .secret-order-item-weight { color: rgba(255,255,255,0.25); font-size: 0.75rem; min-width: 50px; text-align: right; }
+
+        .secret-order-footer {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed rgba(255,255,255,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .secret-order-total {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .secret-order-total .sot-val { color: var(--pink); }
+
+        .secret-copy-btn {
+            padding: 8px 18px;
+            background: rgba(255,107,157,0.1);
+            border: 1px solid rgba(255,107,157,0.2);
+            border-radius: 20px;
+            color: var(--pink);
+            font-family: 'Comfortaa', cursive;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .secret-copy-btn:hover {
+            background: rgba(255,107,157,0.2);
+        }
+        .secret-copy-btn.copied {
+            background: rgba(0,184,148,0.15);
+            border-color: rgba(0,184,148,0.3);
+            color: var(--green-light);
+        }
+
+        .toast-container { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 600000; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+        .toast { padding: 14px 28px; background: var(--dark-card); border: 1px solid rgba(255,107,157,0.15); border-radius: 50px; display: flex; align-items: center; gap: 10px; font-size: 0.9rem; box-shadow: 0 10px 40px rgba(0,0,0,0.5); backdrop-filter: blur(20px); animation: toastIn 0.5s cubic-bezier(.175,.885,.32,1.275); white-space: nowrap; }
+        .toast.removing { animation: toastOut 0.4s ease forwards; }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(30px) scale(0.8); } }
+        @keyframes toastOut { to { opacity: 0; transform: translateY(20px) scale(0.8); } }
+
+        .footer { padding: 40px 30px; text-align: center; border-top: 1px solid var(--border); background: rgba(0,0,0,0.3); }
+        .footer-heart { font-size: 30px; margin-bottom: 15px; animation: hPulse 1.5s ease infinite; }
+        .footer-text { font-family: 'Pacifico', cursive; font-size: 1.2rem; background: linear-gradient(135deg, var(--pink), var(--purple-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+        .footer-sub { font-family: 'Caveat', cursive; font-size: 1.3rem; color: var(--text-muted); }
+
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.4rem; }
+            .nav-search { display: none; }
+            .products-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; padding: 0 15px 30px; }
+            .product-info { padding: 12px; }
+            .product-name { font-size: 0.85rem; }
+            .product-image { font-size: 55px; }
+            .categories-bar { padding: 15px; }
+            .section-title { padding: 30px 15px 15px; font-size: 1.7rem; }
+            .hero { padding: 100px 20px 40px; }
+            .navbar { padding: 0 15px; height: 60px; }
+            .intro-title { font-size: 2.4rem; }
+            .hero-features { gap: 15px; }
+            .checkout-scroll-wrapper { padding: 40px 15px; }
+        }
+        @media (max-width: 480px) {
+            .hero-title { font-size: 1.9rem; }
+            .products-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 10px 20px; }
+            .hero-feature { font-size: 0.75rem; }
+            .intro-title { font-size: 2rem; }
+            .success-title { font-size: 1.8rem; }
+            .confirm-title { font-size: 2rem; }
+        }
+
+        .fade-in { opacity: 0; transform: translateY(25px); transition: opacity 0.6s ease, transform 0.6s ease; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+<div id="preloader">
+    <div class="preloader-icon">🛒💕</div>
+    <div class="preloader-text">Готовлю магазин для Ангелка...</div>
+    <div class="preloader-bar"><div class="preloader-bar-fill"></div></div>
+</div>
+
+<div class="aurora"><div class="aurora-beam"></div><div class="aurora-beam"></div><div class="aurora-beam"></div></div>
+<div class="stars-container" id="stars"></div>
+<canvas id="particles-canvas"></canvas>
+<div class="transition-overlay"><div class="transition-circle" id="transition-circle"></div></div>
+
+<div id="intro-screen">
+    <div style="position:relative">
+        <div class="intro-sparkle-container">
+            <div class="intro-sparkle" style="top:5%;left:10%;animation-delay:0s"></div>
+            <div class="intro-sparkle" style="top:15%;right:5%;animation-delay:0.4s"></div>
+            <div class="intro-sparkle" style="bottom:20%;left:5%;animation-delay:0.8s"></div>
+            <div class="intro-sparkle" style="bottom:10%;right:15%;animation-delay:1.2s"></div>
+            <div class="intro-sparkle" style="top:40%;left:0%;animation-delay:0.6s"></div>
+            <div class="intro-sparkle" style="top:0%;left:50%;animation-delay:1s"></div>
+        </div>
+        <div class="intro-gift" id="intro-gift">🎁</div>
+    </div>
+    <h1 class="intro-title">Ангелок, у меня для тебя сюрприз!</h1>
+    <p class="intro-subtitle">нажми, чтобы открыть</p>
+    <button class="intro-btn" id="intro-btn">Открыть подарок 💕</button>
+    <p class="intro-note">от твоего любимого будущего мужа 😘</p>
+</div>
+
+<div id="app">
+    <nav class="navbar" id="navbar">
+        <div class="nav-logo" id="nav-logo">
+            <span class="nav-logo-icon">💕</span>
+            <span class="nav-logo-text">Для Ангелка</span>
+            <span class="nav-logo-sub">shop</span>
+        </div>
+        <div class="nav-right">
+            <div class="nav-search">
+                <span class="nav-search-icon">🔍</span>
+                <input type="text" id="search-input" placeholder="Найти что-нибудь вкусное...">
+            </div>
+            <div class="nav-cart" id="nav-cart-btn" title="Корзина">🛒<div class="nav-cart-badge" id="cart-badge">0</div></div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-bg-gradient"></div>
+        <div class="hero-badge">💝 Эксклюзивно для Ангелка</div>
+        <h1 class="hero-title">Выбирай все, что <span class="pink">хочешь</span><br>я <span class="purple">закажу</span> 💕</h1>
+        <p class="hero-sub">Это твой личный магазин, Ангелок! Набирай в корзину все, что душа пожелает. Оплата при встрече - поцелуями и обнимашками 😘</p>
+        <div class="hero-features">
+            <div class="hero-feature"><span class="hero-feature-icon">💋</span> Оплата поцелуями</div>
+            <div class="hero-feature"><span class="hero-feature-icon">🤗</span> + обнимашками</div>
+            <div class="hero-feature"><span class="hero-feature-icon">🚀</span> Доставка с любовью</div>
+            <div class="hero-feature"><span class="hero-feature-icon">♾️</span> Безлимитный бюджет</div>
+        </div>
+    </section>
+
+    <div class="categories-bar" id="categories-bar"></div>
+    <div id="products-container"></div>
+
+    <footer class="footer">
+        <div class="footer-heart">💖</div>
+        <div class="footer-text">Твой любимый будущий муж</div>
+        <div class="footer-sub">для Ангелка, с любовью ❤️</div>
+    </footer>
+</div>
+
+<div class="cart-overlay" id="cart-overlay"></div>
+<div class="cart-sidebar" id="cart-sidebar">
+    <div class="cart-header">
+        <div class="cart-title">Корзина <span class="pink">Ангелка</span> 🛒</div>
+        <button class="cart-close" id="cart-close">✕</button>
+    </div>
+    <div class="cart-items" id="cart-items"></div>
+    <div class="cart-footer" id="cart-footer" style="display:none">
+        <div class="cart-total-row">
+            <span class="cart-total-label">Товаров:</span>
+            <span class="cart-total-value" id="cart-total-count">0</span>
+        </div>
+        <div class="cart-total-row cart-total-main">
+            <span>Итого:</span>
+            <span class="total-val" id="cart-total-kisses">0 💋 + 0 🤗</span>
+        </div>
+        <div class="cart-payment-note">
+            <span class="cart-payment-note-icon">💡</span>
+            <span class="cart-payment-note-text">Оплата <strong>при встрече</strong>: поцелуями 💋 и обнимашками 🤗<br>Банковские карты не нужны 😏</span>
+        </div>
+        <button class="cart-checkout-btn" id="checkout-btn" disabled>💕 Оформить заказ</button>
+    </div>
+</div>
+
+<div id="checkout-screen">
+    <div class="checkout-scroll-wrapper">
+        <div class="checkout-container">
+            <div class="checkout-step active" id="checkout-step-1">
+                <div class="confirm-icon">🛒💕</div>
+                <div class="confirm-title">Подтверди заказ, Ангелок!</div>
+                <div class="confirm-sub">Проверь, все ли ты выбрала 😊<br>Твой любимый будущий муж все закажет!</div>
+                <div class="confirm-summary" id="confirm-summary"></div>
+                <div class="confirm-payment-info">
+                    <div class="confirm-payment-info-title">💋🤗 Способ оплаты</div>
+                    <div class="confirm-payment-info-text">
+                        Оплата <strong>при встрече</strong> комбо-пакетом:<br>
+                        <strong>Поцелуи + Обнимашки</strong><br>
+                        Когда увидимся - тогда и расплатишься 😏💕
+                    </div>
+                </div>
+                <button class="confirm-btn" id="confirm-order-btn">✅ Подтвердить заказ</button>
+            </div>
+            <div class="checkout-step" id="checkout-step-2">
+                <div class="success-icon">🎉</div>
+                <div class="success-title">Заказ оформлен!</div>
+                <div class="success-text">Ангелок, твой заказ принят! 💕</div>
+                <div class="success-text">Твой любимый будущий муж уже видит список 😏</div>
+                <div class="success-meeting-card">
+                    <div class="smc-icon">🤝💕</div>
+                    <div class="smc-title">Оплата при встрече</div>
+                    <div class="smc-text">Когда мы <strong>увидимся</strong>, тебе нужно будет расплатиться:</div>
+                    <div class="smc-price-row">
+                        <div class="smc-price-item">
+                            <div class="smc-price-val" id="total-kisses-final">0</div>
+                            <div class="smc-price-label">💋 поцелуев</div>
+                        </div>
+                        <div class="smc-price-item" style="font-size:2rem;color:rgba(255,255,255,0.2);padding-top:5px">+</div>
+                        <div class="smc-price-item">
+                            <div class="smc-price-val" id="total-hugs-final">0</div>
+                            <div class="smc-price-label">🤗 обнимашек</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="success-receipt" id="success-receipt"></div>
+                <div class="success-from">С любовью ❤️</div>
+                <div class="success-from-sub">Твой любимый будущий муж для Ангелка 💕</div>
+                <div class="success-heart">💖</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SECRET ORDERS MODAL -->
+<div class="secret-overlay" id="secret-overlay">
+    <div class="secret-modal">
+        <div class="secret-header">
+            <div class="secret-header-title">📋 <span class="sh-pink">Заказы Ангелка</span></div>
+            <button class="secret-close" id="secret-close">✕</button>
+        </div>
+        <div class="secret-body" id="secret-body"></div>
+    </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+const PRODUCTS = [
+    { id:1, name:"Клубника свежая", weight:"300 г", price:3, oldPrice:5, emoji:"🍓", category:"fruits", tag:"hit" },
+    { id:2, name:"Бананы", weight:"1 кг", price:2, emoji:"🍌", category:"fruits", tag:"new" },
+    { id:3, name:"Черешня сезонная", weight:"500 г", price:4, emoji:"🍒", category:"fruits", tag:"sale" },
+    { id:4, name:"Виноград кишмиш", weight:"500 г", price:3, emoji:"🍇", category:"fruits" },
+    { id:5, name:"Мандарины абхазские", weight:"1 кг", price:2, emoji:"🍊", category:"fruits" },
+    { id:6, name:"Авокадо спелый", weight:"1 шт", price:2, emoji:"🥑", category:"fruits", tag:"hit" },
+    { id:7, name:"Яблоки Гала", weight:"1 кг", price:2, emoji:"🍎", category:"fruits" },
+    { id:8, name:"Манго спелый", weight:"1 шт", price:3, emoji:"🥭", category:"fruits", tag:"new" },
+    { id:9, name:"Помидоры черри", weight:"250 г", price:2, emoji:"🍅", category:"fruits" },
+    { id:10, name:"Огурцы свежие", weight:"500 г", price:1, emoji:"🥒", category:"fruits" },
+    { id:66, name:"Персики", weight:"500 г", price:3, emoji:"🍑", category:"fruits" },
+    { id:67, name:"Лимон", weight:"2 шт", price:1, emoji:"🍋", category:"fruits" },
+    { id:88, name:"Арбуз", weight:"~5 кг", price:5, emoji:"🍉", category:"fruits", tag:"hit" },
+    { id:89, name:"Ананас", weight:"1 шт", price:4, emoji:"🍍", category:"fruits" },
+    { id:90, name:"Груши Конференц", weight:"1 кг", price:2, emoji:"🍐", category:"fruits" },
+    { id:11, name:"Молоко 3.2%", weight:"930 мл", price:1, emoji:"🥛", category:"dairy" },
+    { id:12, name:"Йогурт клубничный", weight:"290 г", price:1, emoji:"🫙", category:"dairy", tag:"hit" },
+    { id:13, name:"Сыр Маасдам", weight:"200 г", price:3, emoji:"🧀", category:"dairy" },
+    { id:14, name:"Творог 5%", weight:"200 г", price:1, emoji:"🫕", category:"dairy" },
+    { id:15, name:"Масло сливочное 82.5%", weight:"180 г", price:2, emoji:"🧈", category:"dairy" },
+    { id:16, name:"Сметана 20%", weight:"300 г", price:1, emoji:"🥣", category:"dairy" },
+    { id:68, name:"Кефир 1%", weight:"930 мл", price:1, emoji:"🥛", category:"dairy" },
+    { id:69, name:"Сливки 10%", weight:"200 мл", price:1, emoji:"🫗", category:"dairy" },
+    { id:91, name:"Моцарелла", weight:"125 г", price:2, emoji:"🧀", category:"dairy", tag:"new" },
+    { id:17, name:"Куриное филе", weight:"500 г", price:3, emoji:"🍗", category:"meat" },
+    { id:18, name:"Фарш говяжий", weight:"400 г", price:4, emoji:"🥩", category:"meat" },
+    { id:19, name:"Стейк из семги", weight:"200 г", price:5, emoji:"🐟", category:"meat", tag:"hit" },
+    { id:20, name:"Колбаса докторская", weight:"300 г", price:3, emoji:"🌭", category:"meat" },
+    { id:21, name:"Сосиски молочные", weight:"400 г", price:2, emoji:"🌭", category:"meat" },
+    { id:70, name:"Креветки тигровые", weight:"300 г", price:5, emoji:"🦐", category:"meat", tag:"new" },
+    { id:71, name:"Куриные крылышки", weight:"600 г", price:2, emoji:"🍗", category:"meat" },
+    { id:22, name:"Хлеб белый нарезной", weight:"400 г", price:1, emoji:"🍞", category:"bakery" },
+    { id:23, name:"Круассаны с шоколадом", weight:"3 шт", price:2, emoji:"🥐", category:"bakery", tag:"hit" },
+    { id:24, name:"Багет французский", weight:"1 шт", price:1, emoji:"🥖", category:"bakery" },
+    { id:25, name:"Булочки синнабон", weight:"2 шт", price:3, emoji:"🧁", category:"bakery", tag:"new" },
+    { id:72, name:"Пончики с глазурью", weight:"3 шт", price:2, emoji:"🍩", category:"bakery", tag:"hit" },
+    { id:26, name:"Шоколад молочный Milka", weight:"100 г", price:2, emoji:"🍫", category:"sweets", tag:"hit" },
+    { id:27, name:"Мороженое пломбир", weight:"450 г", price:2, emoji:"🍦", category:"sweets" },
+    { id:28, name:"Конфеты Рафаэлло", weight:"150 г", price:3, emoji:"🍬", category:"sweets", tag:"hit" },
+    { id:29, name:"Печенье Орео", weight:"228 г", price:2, emoji:"🍪", category:"sweets" },
+    { id:30, name:"Торт Наполеон", weight:"1 кг", price:5, emoji:"🎂", category:"sweets", tag:"sale" },
+    { id:31, name:"Зефир ванильный", weight:"250 г", price:2, emoji:"☁️", category:"sweets" },
+    { id:32, name:"Мармелад мишки Haribo", weight:"200 г", price:2, emoji:"🧸", category:"sweets", tag:"new" },
+    { id:73, name:"Чизкейк Нью-Йорк", weight:"кусочек", price:3, emoji:"🍰", category:"sweets" },
+    { id:74, name:"Мед цветочный", weight:"250 г", price:3, emoji:"🍯", category:"sweets" },
+    { id:75, name:"Нутелла", weight:"350 г", price:3, emoji:"🫙", category:"sweets", tag:"hit" },
+    { id:92, name:"Тирамису", weight:"порция", price:4, emoji:"🍰", category:"sweets", tag:"new" },
+    { id:93, name:"Макароны (французские)", weight:"6 шт", price:4, emoji:"🧁", category:"sweets" },
+    { id:33, name:"Кока-Кола", weight:"1 л", price:1, emoji:"🥤", category:"drinks" },
+    { id:34, name:"Сок апельсиновый", weight:"1 л", price:1, emoji:"🧃", category:"drinks" },
+    { id:35, name:"Вода Evian", weight:"0.5 л", price:1, emoji:"💧", category:"drinks" },
+    { id:36, name:"Чай зеленый Greenfield", weight:"25 пак.", price:2, emoji:"🍵", category:"drinks" },
+    { id:37, name:"Кофе латте холодный", weight:"250 мл", price:2, emoji:"☕", category:"drinks", tag:"hit" },
+    { id:38, name:"Смузи ягодный", weight:"300 мл", price:3, emoji:"🫐", category:"drinks", tag:"new" },
+    { id:76, name:"Лимонад домашний", weight:"500 мл", price:2, emoji:"🍋", category:"drinks" },
+    { id:77, name:"Какао с маршмеллоу", weight:"200 мл", price:2, emoji:"☕", category:"drinks", tag:"new" },
+    { id:39, name:"Чипсы Lay's сметана-лук", weight:"150 г", price:2, emoji:"🍟", category:"snacks" },
+    { id:40, name:"Попкорн карамельный", weight:"100 г", price:1, emoji:"🍿", category:"snacks" },
+    { id:41, name:"Орехи кешью", weight:"150 г", price:3, emoji:"🥜", category:"snacks", tag:"hit" },
+    { id:42, name:"Сухарики Хрустим", weight:"90 г", price:1, emoji:"🥨", category:"snacks" },
+    { id:78, name:"Начос с сыром", weight:"200 г", price:2, emoji:"🌮", category:"snacks" },
+    { id:43, name:"Пицца Маргарита", weight:"400 г", price:4, emoji:"🍕", category:"ready", tag:"hit" },
+    { id:44, name:"Суши-сет (16 шт)", weight:"420 г", price:6, emoji:"🍣", category:"ready", tag:"hit" },
+    { id:45, name:"Паста Карбонара", weight:"350 г", price:4, emoji:"🍝", category:"ready" },
+    { id:46, name:"Салат Цезарь", weight:"250 г", price:3, emoji:"🥗", category:"ready" },
+    { id:47, name:"Роллы Филадельфия", weight:"8 шт", price:5, emoji:"🍱", category:"ready", tag:"new" },
+    { id:48, name:"Блинчики с творогом", weight:"4 шт", price:2, emoji:"🥞", category:"ready" },
+    { id:79, name:"Том Ям суп", weight:"350 мл", price:4, emoji:"🍜", category:"ready" },
+    { id:80, name:"Бургер классический", weight:"1 шт", price:3, emoji:"🍔", category:"ready", tag:"hit" },
+    { id:49, name:"Пельмени домашние", weight:"500 г", price:3, emoji:"🥟", category:"frozen" },
+    { id:50, name:"Вареники с вишней", weight:"400 г", price:2, emoji:"🫔", category:"frozen", tag:"sale" },
+    { id:51, name:"Мороженое Бен & Джерри", weight:"465 мл", price:5, emoji:"🍨", category:"frozen", tag:"hit" },
+    { id:52, name:"Замороженные ягоды микс", weight:"300 г", price:2, emoji:"🫐", category:"frozen" },
+    { id:81, name:"Наггетсы куриные", weight:"300 г", price:2, emoji:"🍗", category:"frozen" },
+    { id:53, name:"Рис басмати", weight:"500 г", price:2, emoji:"🍚", category:"grocery" },
+    { id:54, name:"Макароны Barilla", weight:"450 г", price:2, emoji:"🍝", category:"grocery" },
+    { id:55, name:"Овсянка быстрого приготовления", weight:"400 г", price:1, emoji:"🥣", category:"grocery" },
+    { id:82, name:"Гречка", weight:"800 г", price:1, emoji:"🫘", category:"grocery" },
+    { id:83, name:"Мука пшеничная", weight:"1 кг", price:1, emoji:"🌾", category:"grocery" },
+    { id:56, name:"Кетчуп Heinz", weight:"350 г", price:2, emoji:"🍅", category:"sauce" },
+    { id:57, name:"Майонез Провансаль", weight:"200 г", price:1, emoji:"🫙", category:"sauce" },
+    { id:58, name:"Соевый соус Kikkoman", weight:"150 мл", price:2, emoji:"🫗", category:"sauce" },
+    { id:84, name:"Оливковое масло Extra Virgin", weight:"250 мл", price:3, emoji:"🫒", category:"sauce" },
+    { id:59, name:"Маска для лица тканевая", weight:"1 шт", price:1, emoji:"🧖‍♀️", category:"beauty", tag:"new" },
+    { id:60, name:"Пена для ванны лаванда", weight:"500 мл", price:2, emoji:"🛁", category:"beauty" },
+    { id:61, name:"Крем для рук увлажняющий", weight:"75 мл", price:2, emoji:"🧴", category:"beauty", tag:"hit" },
+    { id:62, name:"Бомбочка для ванны", weight:"1 шт", price:1, emoji:"💣", category:"beauty", tag:"new" },
+    { id:85, name:"Шампунь восстанавливающий", weight:"400 мл", price:3, emoji:"🧴", category:"beauty" },
+    { id:94, name:"Патчи для глаз", weight:"2 шт", price:2, emoji:"👀", category:"beauty", tag:"hit" },
+    { id:63, name:"Букет красных роз", weight:"5 шт", price:7, emoji:"🌹", category:"gifts", tag:"hit" },
+    { id:64, name:"Плюшевый мишка", weight:"30 см", price:5, emoji:"🧸", category:"gifts", tag:"hit" },
+    { id:65, name:"Свеча ароматическая", weight:"200 г", price:3, emoji:"🕯️", category:"gifts" },
+    { id:86, name:"Воздушные шарики сердечки", weight:"5 шт", price:2, emoji:"🎈", category:"gifts", tag:"new" },
+    { id:87, name:"Открытка ручной работы", weight:"1 шт", price:1, emoji:"💌", category:"gifts" },
+];
+
+const CATEGORIES = [
+    { id:"all", name:"Все", icon:"🏪" },
+    { id:"fruits", name:"Фрукты и овощи", icon:"🍎" },
+    { id:"dairy", name:"Молочные", icon:"🥛" },
+    { id:"meat", name:"Мясо и рыба", icon:"🥩" },
+    { id:"bakery", name:"Выпечка", icon:"🥐" },
+    { id:"sweets", name:"Сладости", icon:"🍫" },
+    { id:"drinks", name:"Напитки", icon:"🥤" },
+    { id:"snacks", name:"Снеки", icon:"🍿" },
+    { id:"ready", name:"Готовая еда", icon:"🍕" },
+    { id:"frozen", name:"Заморозка", icon:"🧊" },
+    { id:"grocery", name:"Крупы", icon:"🌾" },
+    { id:"sauce", name:"Соусы", icon:"🫙" },
+    { id:"beauty", name:"Красота", icon:"💅" },
+    { id:"gifts", name:"Подарки", icon:"🎁" },
+];
+
+let cart = {};
+let activeCategory = "all";
+let searchQuery = "";
+let logoClickCount = 0;
+let logoClickTimer = null;
+
+window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('preloader').classList.add('hidden'), 3000);
+    createStars(); initParticles(); renderCategories(); renderProducts(); setupEvents(); setupScrollObserver(); setupMouseTrail();
+});
+
+function createStars() {
+    const c = document.getElementById('stars');
+    for (let i = 0; i < 150; i++) {
+        const s = document.createElement('div'); s.className = 'star';
+        s.style.left = Math.random()*100+'%'; s.style.top = Math.random()*100+'%';
+        s.style.setProperty('--dur',(2+Math.random()*4)+'s'); s.style.setProperty('--del',(Math.random()*5)+'s');
+        s.style.opacity = 0.1+Math.random()*0.4;
+        const sz = 1+Math.random()*2; s.style.width=sz+'px'; s.style.height=sz+'px';
+        c.appendChild(s);
+    }
+}
+
+const pCanvas = document.getElementById('particles-canvas');
+const pCtx = pCanvas.getContext('2d');
+let particles = [];
+function initParticles() {
+    pCanvas.width=innerWidth; pCanvas.height=innerHeight; particles=[];
+    for (let i=0;i<40;i++) particles.push({ x:Math.random()*pCanvas.width, y:Math.random()*pCanvas.height, sz:Math.random()*2+0.5, vx:(Math.random()-0.5)*0.3, vy:(Math.random()-0.5)*0.3, hue:Math.random()>0.5?340:270, phase:Math.random()*Math.PI*2, ps:0.015+Math.random()*0.015 });
+    animP();
+}
+window.addEventListener('resize',()=>{ pCanvas.width=innerWidth; pCanvas.height=innerHeight; });
+function animP() {
+    pCtx.clearRect(0,0,pCanvas.width,pCanvas.height);
+    particles.forEach(p => { p.x+=p.vx; p.y+=p.vy; p.phase+=p.ps; if(p.x<0||p.x>pCanvas.width)p.vx*=-1; if(p.y<0||p.y>pCanvas.height)p.vy*=-1; pCtx.beginPath(); pCtx.arc(p.x,p.y,p.sz,0,Math.PI*2); pCtx.fillStyle=`hsla(${p.hue},80%,70%,${Math.max(0,0.1+Math.sin(p.phase)*0.15)})`; pCtx.fill(); });
+    requestAnimationFrame(animP);
+}
+
+function setupMouseTrail() {
+    let t=0;
+    document.addEventListener('mousemove',e=>{ if(++t%6)return; const h=document.createElement('div'); h.className='mouse-heart'; h.textContent=['💕','✨','💫','💗','🌸'][Math.floor(Math.random()*5)]; h.style.left=e.clientX+'px'; h.style.top=e.clientY+'px'; h.style.fontSize=(10+Math.random()*12)+'px'; document.body.appendChild(h); setTimeout(()=>h.remove(),1300); });
+}
+
+function renderCategories() {
+    const bar = document.getElementById('categories-bar');
+    bar.innerHTML = CATEGORIES.map(c=>`<button class="cat-btn ${c.id===activeCategory?'active':''}" data-cat="${c.id}"><span class="cat-icon">${c.icon}</span> ${c.name}</button>`).join('');
+    bar.querySelectorAll('.cat-btn').forEach(btn=>{ btn.addEventListener('click',()=>{ activeCategory=btn.dataset.cat; bar.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderProducts(); }); });
+}
+
+function renderProducts() {
+    const container = document.getElementById('products-container');
+    let filtered = PRODUCTS;
+    if(activeCategory!=='all') filtered=filtered.filter(p=>p.category===activeCategory);
+    if(searchQuery){ const q=searchQuery.toLowerCase(); filtered=filtered.filter(p=>p.name.toLowerCase().includes(q)); }
+    const grouped={};
+    filtered.forEach(p=>{ const cat=CATEGORIES.find(c=>c.id===p.category); const catName=cat?`${cat.icon} ${cat.name}`:'Другое'; if(!grouped[catName])grouped[catName]=[]; grouped[catName].push(p); });
+    let html='';
+    if(activeCategory==='all'&&!searchQuery){
+        for(const[catName,products]of Object.entries(grouped)) html+=`<h2 class="section-title fade-in">${catName}</h2><div class="products-grid">${products.map(p=>cardHTML(p)).join('')}</div>`;
+    } else {
+        const ci=CATEGORIES.find(c=>c.id===activeCategory);
+        const title=searchQuery?`🔍 Результаты: "${searchQuery}"`:(ci?`${ci.icon} ${ci.name}`:'Товары');
+        html+=`<h2 class="section-title fade-in">${title}</h2><div class="products-grid">${filtered.map(p=>cardHTML(p)).join('')}</div>`;
+    }
+    if(!filtered.length) html=`<div style="text-align:center;padding:80px 20px"><div style="font-size:60px;margin-bottom:20px">🤷‍♀️</div><div style="font-family:'Caveat',cursive;font-size:1.5rem;color:rgba(255,255,255,0.5)">Ничего не найдено, Ангелок 😢</div></div>`;
+    container.innerHTML=html;
+    setTimeout(setupScrollObserver,50);
+}
+
+const bgColors = { fruits:'linear-gradient(135deg,#1a2a1a,#0a150a)', dairy:'linear-gradient(135deg,#1a1a2a,#0a0a15)', meat:'linear-gradient(135deg,#2a1a1a,#150a0a)', bakery:'linear-gradient(135deg,#2a2a1a,#15150a)', sweets:'linear-gradient(135deg,#2a1a2a,#150a15)', drinks:'linear-gradient(135deg,#1a2a2a,#0a1515)', snacks:'linear-gradient(135deg,#2a2a1a,#15150a)', ready:'linear-gradient(135deg,#2a1a18,#150a08)', frozen:'linear-gradient(135deg,#1a1a2a,#08081a)', grocery:'linear-gradient(135deg,#1a1e12,#0a0e06)', sauce:'linear-gradient(135deg,#2a1510,#150a08)', beauty:'linear-gradient(135deg,#2a1a25,#150a12)', gifts:'linear-gradient(135deg,#2a1020,#150810)' };
+
+function cardHTML(p) {
+    const inCart = cart[p.id];
+    const tagHTML = p.tag?`<div class="product-tag ${p.tag}">${p.tag==='new'?'🆕 Новинка':p.tag==='hit'?'🔥 Хит':'💥 Скидка'}</div>`:'';
+    return `<div class="product-card fade-in" data-id="${p.id}" style="transition-delay:${Math.random()*0.3}s">
+        <div class="product-image">
+            <div class="product-image-bg" style="background:${bgColors[p.category]||'var(--dark-surface)'}"></div>
+            ${tagHTML}
+            <div class="product-fav" onclick="event.stopPropagation();toggleFav(this)">🤍</div>
+            <span style="position:relative;z-index:1;filter:drop-shadow(0 5px 15px rgba(0,0,0,0.3))">${p.emoji}</span>
+        </div>
+        <div class="product-info">
+            <div class="product-name">${p.name}</div>
+            <div class="product-weight">${p.weight}</div>
+            <div class="product-bottom">
+                <div class="product-price">${p.price} <span class="currency">💋</span>${p.oldPrice?`<span class="old-price">${p.oldPrice} 💋</span>`:''}</div>
+                ${inCart?`<div class="qty-controls show"><button class="qty-btn" onclick="event.stopPropagation();changeQty(${p.id},-1)">-</button><span class="qty-value">${inCart.qty}</span><button class="qty-btn" onclick="event.stopPropagation();changeQty(${p.id},1)">+</button></div>`:`<button class="add-to-cart-btn" onclick="event.stopPropagation();addToCart(${p.id},this)" title="В корзину">+</button>`}
+            </div>
+        </div>
+    </div>`;
+}
+
+function addToCart(id,btnEl) {
+    const p=PRODUCTS.find(x=>x.id===id); if(!p)return;
+    if(!cart[id]) cart[id]={...p,qty:1}; else cart[id].qty++;
+    if(btnEl) flyToCart(btnEl,p.emoji);
+    updateCartUI(); renderProducts();
+    showToast(`${p.emoji} ${p.name} - в корзине!`);
+}
+function changeQty(id,d) { if(!cart[id])return; cart[id].qty+=d; if(cart[id].qty<=0) delete cart[id]; updateCartUI(); renderProducts(); }
+function removeFromCart(id) { const item=cart[id]; delete cart[id]; updateCartUI(); renderCartItems(); if(item) showToast(`${item.emoji} убрано из корзины`); }
+
+function flyToCart(btnEl,emoji) {
+    const br=btnEl.getBoundingClientRect(); const cr=document.getElementById('nav-cart-btn').getBoundingClientRect();
+    const fly=document.createElement('div'); fly.className='flying-item'; fly.textContent=emoji;
+    fly.style.left=br.left+'px'; fly.style.top=br.top+'px'; document.body.appendChild(fly);
+    requestAnimationFrame(()=>{ fly.style.left=cr.left+cr.width/2-20+'px'; fly.style.top=cr.top+'px'; fly.style.transform='scale(0.3)'; fly.style.opacity='0.5'; });
+    setTimeout(()=>{ fly.remove(); const badge=document.getElementById('cart-badge'); badge.classList.add('bump'); setTimeout(()=>badge.classList.remove('bump'),400); },800);
+}
+
+function updateCartUI() {
+    const totalItems=Object.values(cart).reduce((s,i)=>s+i.qty,0);
+    const totalK=Object.values(cart).reduce((s,i)=>s+i.price*i.qty,0);
+    const totalH=Math.ceil(totalK/2);
+    const badge=document.getElementById('cart-badge');
+    badge.textContent=totalItems; badge.classList.toggle('show',totalItems>0);
+    document.getElementById('cart-footer').style.display=totalItems>0?'block':'none';
+    document.getElementById('checkout-btn').disabled=totalItems===0;
+    document.getElementById('cart-total-count').textContent=totalItems+' шт';
+    document.getElementById('cart-total-kisses').textContent=`${totalK} 💋 + ${totalH} 🤗`;
+    renderCartItems();
+}
+
+function renderCartItems() {
+    const c=document.getElementById('cart-items'); const items=Object.values(cart);
+    if(!items.length){ c.innerHTML=`<div class="cart-empty"><div class="cart-empty-icon">🛒</div><div class="cart-empty-text">Корзина пуста, Ангелок!</div><div class="cart-empty-sub">Набирай все, что хочешь 💕</div></div>`; return; }
+    c.innerHTML=items.map(i=>`<div class="cart-item" data-id="${i.id}"><div class="cart-item-emoji">${i.emoji}</div><div class="cart-item-info"><div class="cart-item-name">${i.name}</div><div class="cart-item-meta">${i.weight}</div><div class="cart-item-bottom"><div class="cart-item-price">${i.price*i.qty} <span class="curr">💋</span></div><div class="cart-item-qty"><button class="cart-qty-btn" onclick="changeQty(${i.id},-1)">-</button><span class="cart-qty-val">${i.qty}</span><button class="cart-qty-btn" onclick="changeQty(${i.id},1)">+</button></div></div></div><div class="cart-item-remove" onclick="removeFromCart(${i.id})">🗑️</div></div>`).join('');
+}
+
+function openCart() { document.getElementById('cart-overlay').classList.add('open'); document.getElementById('cart-sidebar').classList.add('open'); document.body.style.overflow='hidden'; updateCartUI(); }
+function closeCart() { document.getElementById('cart-overlay').classList.remove('open'); document.getElementById('cart-sidebar').classList.remove('open'); document.body.style.overflow=''; }
+
+function startCheckout() {
+    closeCart();
+    const items=Object.values(cart);
+    const totalK=items.reduce((s,i)=>s+i.price*i.qty,0);
+    const totalH=Math.ceil(totalK/2);
+    document.getElementById('confirm-summary').innerHTML=items.map(i=>`<div class="confirm-summary-item"><span class="csi-emoji">${i.emoji}</span><span class="csi-name">${i.name}</span><span class="csi-qty">x${i.qty}</span></div>`).join('')+`<div class="confirm-summary-total"><span>Итого:</span><span class="cst-val">${totalK} 💋 + ${totalH} 🤗</span></div>`;
+    document.getElementById('checkout-screen').classList.add('active');
+    document.body.style.overflow='hidden';
+    showStep(1);
+    document.getElementById('checkout-screen').scrollTop=0;
+}
+
+function showStep(n) {
+    document.querySelectorAll('.checkout-step').forEach(s=>s.classList.remove('active'));
+    document.getElementById(`checkout-step-${n}`).classList.add('active');
+    document.getElementById('checkout-screen').scrollTop=0;
+}
+
+function confirmOrder() {
+    const items=Object.values(cart);
+    const totalK=items.reduce((s,i)=>s+i.price*i.qty,0);
+    const totalH=Math.ceil(totalK/2);
+    document.getElementById('total-kisses-final').textContent=totalK;
+    document.getElementById('total-hugs-final').textContent=totalH;
+    document.getElementById('success-receipt').innerHTML=`<div class="receipt-header">🧾 Чек #${Math.floor(Math.random()*9000+1000)}</div>`+items.map(i=>`<div class="receipt-item"><span>${i.emoji}</span><span class="receipt-item-name" style="margin:0 8px">${i.name}</span><span>x${i.qty}</span><span style="min-width:35px;text-align:right">${i.price*i.qty}💋</span></div>`).join('')+`<div class="receipt-total"><span>Итого:</span><span>${totalK} 💋 + ${totalH} 🤗</span></div><div class="receipt-footer">Оплата при встрече 💕<br>${new Date().toLocaleDateString('ru-RU')}</div>`;
+    showStep(2);
+    saveOrder();
+    for(let i=0;i<60;i++){ setTimeout(()=>{ const h=document.createElement('div'); h.className='mouse-heart'; h.textContent=['💕','💗','💖','✨','🎉','❤️'][Math.floor(Math.random()*6)]; h.style.left=Math.random()*innerWidth+'px'; h.style.top=Math.random()*innerHeight+'px'; h.style.fontSize=(15+Math.random()*25)+'px'; document.body.appendChild(h); setTimeout(()=>h.remove(),1500); },i*50); }
+    if(navigator.vibrate) navigator.vibrate([100,50,100,50,200]);
+}
+
+function saveOrder() {
+    const items=Object.values(cart);
+    const totalK=items.reduce((s,i)=>s+i.price*i.qty,0);
+    const order = { date: new Date().toISOString(), items: items.map(i=>({ name:i.name, emoji:i.emoji, weight:i.weight, qty:i.qty })), totalKisses: totalK, totalHugs: Math.ceil(totalK/2) };
+    const orders=JSON.parse(localStorage.getItem('angelok_orders')||'[]');
+    orders.push(order); localStorage.setItem('angelok_orders',JSON.stringify(orders));
+}
+
+// ============ SECRET: 5 CLICKS ON LOGO ============
+function setupSecretLogo() {
+    document.getElementById('nav-logo').addEventListener('click', () => {
+        logoClickCount++;
+        clearTimeout(logoClickTimer);
+        logoClickTimer = setTimeout(() => {
+            if (logoClickCount < 5) {
+                // Normal behavior - scroll to top
+                window.scrollTo({top:0,behavior:'smooth'});
+            }
+            logoClickCount = 0;
+        }, 800);
+
+        if (logoClickCount >= 5) {
+            logoClickCount = 0;
+            clearTimeout(logoClickTimer);
+            openSecretOrders();
+        }
+    });
+
+    document.getElementById('secret-close').addEventListener('click', closeSecretOrders);
+    document.getElementById('secret-overlay').addEventListener('click', (e) => {
+        if (e.target === document.getElementById('secret-overlay')) closeSecretOrders();
+    });
+}
+
+function openSecretOrders() {
+    const orders = JSON.parse(localStorage.getItem('angelok_orders') || '[]');
+    const body = document.getElementById('secret-body');
+
+    if (!orders.length) {
+        body.innerHTML = `<div class="secret-empty"><div class="secret-empty-icon">📭</div><div class="secret-empty-text">Ангелок пока ничего не заказывала</div></div>`;
+    } else {
+        body.innerHTML = orders.slice().reverse().map((o, idx) => {
+            const num = orders.length - idx;
+            const date = new Date(o.date);
+            const dateStr = date.toLocaleDateString('ru-RU', { day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' });
+            return `<div class="secret-order">
+                <div class="secret-order-header">
+                    <div class="secret-order-num">📦 Заказ #${num}</div>
+                    <div class="secret-order-date">${dateStr}</div>
+                </div>
+                ${o.items.map(i => `<div class="secret-order-item">
+                    <span class="secret-order-item-emoji">${i.emoji}</span>
+                    <span class="secret-order-item-name">${i.name}</span>
+                    <span class="secret-order-item-qty">x${i.qty}</span>
+                    <span class="secret-order-item-weight">${i.weight}</span>
+                </div>`).join('')}
+                <div class="secret-order-footer">
+                    <div class="secret-order-total">Итого: <span class="sot-val">${o.totalKisses} 💋 + ${o.totalHugs} 🤗</span></div>
+                    <button class="secret-copy-btn" onclick="copyOrder(this, ${orders.length - idx - 1})">📋 Скопировать</button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    document.getElementById('secret-overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeSecretOrders() {
+    document.getElementById('secret-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+function copyOrder(btn, index) {
+    const orders = JSON.parse(localStorage.getItem('angelok_orders') || '[]');
+    const o = orders[index];
+    if (!o) return;
+
+    let text = '🛒 СПИСОК ПОКУПОК:\n\n';
+    o.items.forEach((i, n) => {
+        text += `${n+1}. ${i.name} - ${i.qty} шт (${i.weight})\n`;
+    });
+    text += `\nИтого: ${o.totalKisses} 💋 + ${o.totalHugs} 🤗`;
+
+    navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = '✅ Скопировано!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+            btn.textContent = '📋 Скопировать';
+            btn.classList.remove('copied');
+        }, 2000);
+    }).catch(() => {
+        // Fallback
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        btn.textContent = '✅ Скопировано!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+            btn.textContent = '📋 Скопировать';
+            btn.classList.remove('copied');
+        }, 2000);
+    });
+}
+
+function showToast(text) { const c=document.getElementById('toast-container'); const t=document.createElement('div'); t.className='toast'; t.innerHTML=`<span class="toast-icon" style="font-size:1.2rem">✅</span> ${text}`; c.appendChild(t); setTimeout(()=>{ t.classList.add('removing'); setTimeout(()=>t.remove(),400); },2500); }
+
+function toggleFav(el) { el.classList.toggle('liked'); el.textContent=el.classList.contains('liked')?'❤️':'🤍'; if(el.classList.contains('liked')) showToast('Добавлено в избранное 💕'); }
+
+function setupEvents() {
+    document.getElementById('intro-btn').addEventListener('click',openShop);
+    document.getElementById('intro-gift').addEventListener('click',openShop);
+    document.getElementById('nav-cart-btn').addEventListener('click',openCart);
+    document.getElementById('cart-overlay').addEventListener('click',closeCart);
+    document.getElementById('cart-close').addEventListener('click',closeCart);
+    document.getElementById('checkout-btn').addEventListener('click',startCheckout);
+    document.getElementById('confirm-order-btn').addEventListener('click',confirmOrder);
+    document.getElementById('search-input').addEventListener('input',e=>{ searchQuery=e.target.value; renderProducts(); });
+    window.addEventListener('scroll',()=>{ document.getElementById('navbar').classList.toggle('scrolled',scrollY>50); });
+    document.addEventListener('visibilitychange',()=>{ document.title=document.hidden?'💔 Ангелок, вернись!':'💕 Магазин для Ангелка'; });
+    setupSecretLogo();
+}
+
+function openShop() {
+    const c=document.getElementById('transition-circle'); c.classList.add('expanding');
+    setTimeout(()=>{ document.getElementById('intro-screen').classList.add('hidden'); document.getElementById('app').classList.add('visible');
+        setTimeout(()=>{ c.classList.remove('expanding'); c.classList.add('contracting'); setTimeout(()=>c.classList.remove('contracting'),1000); },300);
+    },1200);
+}
+
+function setupScrollObserver() {
+    const obs=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); },{ threshold:0.1, rootMargin:'0px 0px -30px 0px' });
+    document.querySelectorAll('.fade-in:not(.visible),.product-card:not(.visible),.section-title:not(.visible)').forEach(el=>obs.observe(el));
+}
+</script>
+</body>
+</html>
